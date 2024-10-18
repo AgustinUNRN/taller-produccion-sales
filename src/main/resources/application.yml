@@ -1,0 +1,64 @@
+spring:
+  security:
+    oauth2:
+      resource-server:
+        jwt:
+          issuer-uri: https://k8s-lia.unrn.edu.ar/keycloak/realms/videoclub05
+          jwk-set-uri: https://k8s-lia.unrn.edu.ar/keycloak/realms/videoclub05/protocol/openid-connect/certs
+      client:
+        registration:
+          keycloak:
+            authorization-grant-type: client_credentials
+            client-id: taller-produccion-backend
+            client-secret: wJ37vNetvExKFBaWVVylVVNFzjMHNiVP
+        provider:
+          keycloak:
+            token-uri: https://k8s-lia.unrn.edu.ar/keycloak/realms/videoclub05/protocol/openid-connect/token
+  application:
+    name: taller-produccion-sales
+  datasource:
+    url: jdbc:mysql://localhost:3306/taller_produccion_sales?serverTimezone=America/Buenos_Aires&useLegacyDatetimeCode=false&createDatabaseIfNotExist=true
+    username: root
+    password:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: mysql
+    open-in-view: true
+    show-sql: true
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+web:
+  host:
+    url:
+      - http://localhost:8080
+      - http://localhost:4200
+
+springdoc:
+  oauth2:
+    authorization-url: https://k8s-lia.unrn.edu.ar/keycloak/realms/videoclub05/protocol/openid-connect/auth
+  api-docs:
+    enabled: true
+    path: "/api-docs"
+  swagger-ui:
+    path: "/swagger-ui.html"
+    url: "/api-docs"
+    oauth:
+      client-id: taller-produccion-sales
+      realm: videoclub05
+
+keycloak:
+  auth-server-url: https://k8s-lia.unrn.edu.ar/keycloak
+  realm: videoclub05
+  resource: keycloak
+  enabled: true
+  use-resources-role-mapping: false
+  authorization-grant-type: client_credentials
+  client-id: taller-produccion-backend
+  client-secret: wJ37vNetvExKFBaWVVylVVNFzjMHNiVP
+url:
+  base: http://localhost:8082
+server:
+  port: 8082
