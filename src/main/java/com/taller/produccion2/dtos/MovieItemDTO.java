@@ -7,6 +7,7 @@ public record MovieItemDTO(
     String title,
     BigDecimal price,
     int quantity,
-    String movieId
+    String movieId,
+    String imageUrl
 ) {
 }

@@ -3,7 +3,6 @@ package com.taller.produccion2.entities;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.util.List;
 import java.util.Objects;
@@ -15,15 +14,23 @@ import java.util.Objects;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ShoppingCart extends BaseEntity{
-
-    @OneToMany(mappedBy = "shoppingCart",cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "shoppingCart",cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MovieItem> movieItems;
     private String userId;
     private Status status;
+
+    public ShoppingCart(String id, List<MovieItem> movieItems, String userId) {
+        this.movieItems = movieItems;
+        this.userId = userId;
+        this.status = Status.PENDING;
+        this.id = id;
+    }
     @PrePersist
     public void prePersist() {
         this.validate();
+        this.status = Status.PENDING;
         this.movieItems.forEach(MovieItem::validate);
+        this.movieItems.forEach(r->r.referenceShoppingCart(this));
         this.movieItems.forEach(MovieItem::calculateTotalPrice);
     }
     @PreUpdate
@@ -31,6 +38,7 @@ public class ShoppingCart extends BaseEntity{
         this.validate();
         this.movieItems.forEach(MovieItem::validate);
         this.movieItems.forEach(MovieItem::calculateTotalPrice);
+        this.movieItems.forEach(r->r.referenceShoppingCart(this));
     }
 
     private void validate() {
@@ -50,8 +58,44 @@ public class ShoppingCart extends BaseEntity{
     }
 
     public void addMovieItem(MovieItem convert) {
-        this.movieItems.add(convert);
+        if(this.existsMovieItem(convert)) {
+            this.movieItems.stream()
+                .filter(movieItem -> movieItem.getMovieId().equals(convert.getMovieId()))
+                .findFirst()
+                .ifPresent(movieItem -> movieItem.plusQuantity(convert.getQuantity()));
+        }
+        else{
+            this.movieItems.add(convert);
+        }
         this.movieItems.forEach(MovieItem::validate);
         this.movieItems.forEach(MovieItem::calculateTotalPrice);
+        this.movieItems.forEach(r->r.referenceShoppingCart(this));
+    }
+
+    private boolean existsMovieItem(MovieItem convert) {
+        return this.movieItems.stream().anyMatch(movieItem -> movieItem.getMovieId().equals(convert.getMovieId()));
+    }
+
+    public void removeMovieItem(MovieItem movieItem) {
+        this.movieItems.removeIf(item -> item.getId().equals(movieItem.getId()));
+        }
+
+    public void decreaseMovieItem(MovieItem movieItem) {
+        this.movieItems.stream()
+            .filter(item -> item.getId().equals(movieItem.getId()))
+            .findFirst()
+            .ifPresent(item -> {
+                item.minusQuantity(1);
+                if(item.getQuantity() == 0) {
+                    this.removeMovieItem(item);
+                }
+            });
+    }
+
+    public void incrementMovieItem(MovieItem movieItem) {
+        this.movieItems.stream()
+            .filter(item -> item.getId().equals(movieItem.getId()))
+            .findFirst()
+            .ifPresent(item -> item.plusQuantity(1));
     }
 }

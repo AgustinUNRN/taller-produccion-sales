@@ -12,9 +12,8 @@ import org.hibernate.annotations.UuidGenerator;
 @SuperBuilder
 @Getter
 @NoArgsConstructor
-@Setter
 public class BaseEntity {
     @Id
     @UuidGenerator
-    private String id;
+    protected String id;
 }

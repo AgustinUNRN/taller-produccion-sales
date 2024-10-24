@@ -9,4 +9,10 @@ public interface CommandShoppingCartService {
     void delete(String id);
 
     void addToCart(String userId, MovieItemDTO item);
+
+    void decrementMovieItemById(String id, MovieItemDTO productItemId);
+
+    void increaseMovieItemById(String id, MovieItemDTO productItemId);
+
+    void deleteMovieItem(String id, MovieItemDTO productItemId);
 }

@@ -11,9 +11,26 @@ import org.mapstruct.Mapping;
 public interface Mapper {
 
     ShoppingCart convert(ShoppingCartDTO shoppingCartDTO);
-    ShoppingCartDTO convert(ShoppingCart shoppingCart);
-    @Mapping(target = "title", source = "title")
+
+    default ShoppingCartDTO convert(ShoppingCart shoppingCart) {
+        return new ShoppingCartDTO(
+                shoppingCart.getId(),
+                shoppingCart.getUserId(),
+                shoppingCart.getMovieItems().stream().map(this::convert).toList(),
+                shoppingCart.getStatus()
+        );
+    }
+
     MovieItem convert(MovieItemDTO item);
-    @Mapping(target = "title", source = "title")
-    MovieItemDTO convert(MovieItem item);
+
+    default MovieItemDTO convert(MovieItem item) {
+        return new MovieItemDTO(
+                item.getId(),
+                item.getTitle(),
+                item.getPrice(),
+                item.getQuantity(),
+                item.getMovieId(),
+                item.getImageUrl()
+        );
+    }
 }

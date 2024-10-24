@@ -10,4 +10,6 @@ public interface QueryShoppingCartService {
     List<ShoppingCartDTO> findHistoryByUserId(String userId);
 
     int findAmountOfItemsInShoppingCartByUserId(String userId);
+
+    ShoppingCartDTO findByUserId(String id);
 }

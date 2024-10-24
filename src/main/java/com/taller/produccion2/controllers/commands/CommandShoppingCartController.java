@@ -26,6 +26,21 @@ public class CommandShoppingCartController {
         shoppingCartService.update(dto);
         return ResponseEntity.ok().build();
     }
+    @PutMapping("{id}/items/decrease/")
+    public ResponseEntity<Void> decrementOfProductItemById(@PathVariable String id, @RequestBody MovieItemDTO productItemId) {
+        shoppingCartService.decrementMovieItemById(id, productItemId);
+        return ResponseEntity.ok().build();
+    }
+    @PutMapping("{id}/items/increase/")
+    public ResponseEntity<Void> increase(@PathVariable String id, @RequestBody MovieItemDTO productItemId) {
+        shoppingCartService.increaseMovieItemById(id, productItemId);
+        return ResponseEntity.ok().build();
+    }
+    @PutMapping("{id}/items/delete/")
+    public ResponseEntity<Void> deleteMovieItem(@PathVariable String id, @RequestBody MovieItemDTO productItemId) {
+        shoppingCartService.deleteMovieItem(id, productItemId);
+        return ResponseEntity.ok().build();
+    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {

@@ -23,6 +23,10 @@ public class QueryShoppingCartController {
     public ResponseEntity<ShoppingCartDTO> getShoppingCarts(@PathVariable String id) {
         return ResponseEntity.ok(queryShoppingCartService.findById(id));
     }
+    @GetMapping("/user/{id}")
+    public ResponseEntity<ShoppingCartDTO> getByUserId(@PathVariable String id) {
+        return ResponseEntity.ok(queryShoppingCartService.findByUserId(id));
+    }
 
     @GetMapping("/history/{userId}")
     public ResponseEntity<List<ShoppingCartDTO>> getHistoryByUserId(@PathVariable String userId) {

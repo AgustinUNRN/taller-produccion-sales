@@ -1,6 +1,8 @@
 package com.taller.produccion2.services.queries.impl;
 
 import com.taller.produccion2.dtos.ShoppingCartDTO;
+import com.taller.produccion2.entities.MovieItem;
+import com.taller.produccion2.entities.Status;
 import com.taller.produccion2.exceptions.ShoppingCartUnknownException;
 import com.taller.produccion2.repositories.JpaShoppingCartRepository;
 import com.taller.produccion2.services.queries.QueryShoppingCartService;
@@ -33,6 +35,11 @@ public class QueryShoppingCartServiceImpl implements QueryShoppingCartService {
 
     @Override
     public int findAmountOfItemsInShoppingCartByUserId(String userId) {
-        return repository.findAllByUserId(userId).stream().mapToInt(cart -> cart.getMovieItems().size()).sum();
+        return repository.findAllByUserId(userId).stream().mapToInt(cart -> cart.getMovieItems().stream().mapToInt(MovieItem::getQuantity).sum()).sum();
+    }
+
+    @Override
+    public ShoppingCartDTO findByUserId(String id) {
+        return repository.findByUserIdAndStatus(id, Status.PENDING).map(mapper::convert).orElseThrow(ShoppingCartUnknownException::new);
     }
 }
