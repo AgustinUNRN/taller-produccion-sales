@@ -1,9 +1,6 @@
 package com.taller.produccion2.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -35,7 +32,11 @@ public class MovieItem extends BaseEntity{
     @PrePersist
     public void prePersist() {
         this.validate();
-        this.calculateTotalPrice();
+        this.price = this.calculateTotalPrice();
+    }
+    @PreUpdate
+    public void preUpdate() {
+        this.validate();
     }
     public void validate() {
         if (Objects.isNull(movieId) || movieId.isBlank()) {
@@ -52,8 +53,8 @@ public class MovieItem extends BaseEntity{
         }
     }
 
-    public void calculateTotalPrice() {
-        this.price = this.price.multiply(BigDecimal.valueOf(this.quantity));
+    public BigDecimal calculateTotalPrice() {
+        return this.price.multiply(BigDecimal.valueOf(this.quantity));
     }
 
     public void plusQuantity(int i) {

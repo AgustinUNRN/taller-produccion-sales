@@ -17,7 +17,8 @@ public interface Mapper {
                 shoppingCart.getId(),
                 shoppingCart.getUserId(),
                 shoppingCart.getMovieItems().stream().map(this::convert).toList(),
-                shoppingCart.getStatus()
+                shoppingCart.getStatus(),
+                shoppingCart.getPrice()
         );
     }
 

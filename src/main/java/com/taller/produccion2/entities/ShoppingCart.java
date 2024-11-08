@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
@@ -18,12 +19,13 @@ public class ShoppingCart extends BaseEntity{
     private List<MovieItem> movieItems;
     private String userId;
     private Status status;
-
-    public ShoppingCart(String id, List<MovieItem> movieItems, String userId) {
+    private BigDecimal price;
+    public ShoppingCart(String id, List<MovieItem> movieItems, String userId, BigDecimal price) {
         this.movieItems = movieItems;
         this.userId = userId;
         this.status = Status.PENDING;
         this.id = id;
+        this.price = price;
     }
     @PrePersist
     public void prePersist() {
@@ -32,12 +34,12 @@ public class ShoppingCart extends BaseEntity{
         this.movieItems.forEach(MovieItem::validate);
         this.movieItems.forEach(r->r.referenceShoppingCart(this));
         this.movieItems.forEach(MovieItem::calculateTotalPrice);
+        this.price = this.movieItems.stream().map(MovieItem::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
     @PreUpdate
     public void preUpdate() {
         this.validate();
         this.movieItems.forEach(MovieItem::validate);
-        this.movieItems.forEach(MovieItem::calculateTotalPrice);
         this.movieItems.forEach(r->r.referenceShoppingCart(this));
     }
 
@@ -54,6 +56,7 @@ public class ShoppingCart extends BaseEntity{
     public void updateWith(ShoppingCart convert) {
         this.userId = convert.userId;
         this.movieItems = convert.movieItems;
+        this.price = this.movieItems.stream().map(MovieItem::calculateTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
 
     }
 
@@ -67,9 +70,11 @@ public class ShoppingCart extends BaseEntity{
         else{
             this.movieItems.add(convert);
         }
+
         this.movieItems.forEach(MovieItem::validate);
-        this.movieItems.forEach(MovieItem::calculateTotalPrice);
+        this.price = this.movieItems.stream().map(MovieItem::calculateTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
         this.movieItems.forEach(r->r.referenceShoppingCart(this));
+
     }
 
     private boolean existsMovieItem(MovieItem convert) {
@@ -90,6 +95,8 @@ public class ShoppingCart extends BaseEntity{
                     this.removeMovieItem(item);
                 }
             });
+        this.price = this.movieItems.stream().map(MovieItem::calculateTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+
     }
 
     public void incrementMovieItem(MovieItem movieItem) {
@@ -97,5 +104,7 @@ public class ShoppingCart extends BaseEntity{
             .filter(item -> item.getId().equals(movieItem.getId()))
             .findFirst()
             .ifPresent(item -> item.plusQuantity(1));
+        this.price = this.movieItems.stream().map(MovieItem::calculateTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+
     }
 }
