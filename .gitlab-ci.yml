@@ -3,6 +3,10 @@ image: maven:3.9.9-eclipse-temurin-21
 variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
   GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  MAVEN_CLI_OPTS: "--batch-mode"
+  MAVEN_VERSION: maven:3.9.9-eclipse-temurin-21
+
+
 
 stages:
   - build
@@ -24,34 +28,26 @@ build:
 
 test:
   stage: test
+  image: maven:$MAVEN_VERSION
   script:
-    - mvn test
-  allow_failure: false
+    - echo "Ejecutando pruebas unitarias y generando cobertura..."
+    - mvn $MAVEN_CLI_OPTS test
+    - mvn $MAVEN_CLI_OPTS jacoco:report  # Generar el reporte de cobertura con JaCoCo
   artifacts:
-    reports:
-      junit: target/surefire-reports/*.xml
-  rules:
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-
-sonarqube-check:
-  stage: sonarqube-check
+    paths:
+      - target/site/jacoco/jacoco.xml     # Guardar el reporte de cobertura
+    expire_in: 1 week
+  dependencies:
+    - build
+# 3. Code Quality Analysis with Codacy
+codacy:
+  stage: analyze
+  image: alpine:latest
   script:
-    - mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-  allow_failure: true
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'main'
-
-sonarqube-vulnerability-report:
-  stage: sonarqube-vulnerability-report
-  script:
-    - 'curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=taller2024&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}" -o gl-sast-sonar-report.json'
-  allow_failure: true
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'main'
-  artifacts:
-    expire_in: 1 day
-    reports:
-      sast: gl-sast-sonar-report.json
+    - echo "Instalando Codacy Coverage Reporter..."
+    - apk add --no-cache curl bash  # Instalar tanto curl como bash
+    - bash <(curl -Ls https://coverage.codacy.com/get.sh) report -r target/site/jacoco/jacoco.xml  # Usar bash para ejecutar el script
+  only:
+    - main
+  dependencies:
+    - test
