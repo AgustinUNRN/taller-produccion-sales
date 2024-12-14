@@ -19,8 +19,6 @@ public class MovieItem extends BaseEntity{
     private int quantity;
     private BigDecimal price;
     private String imageUrl;
-    @ManyToOne
-    private ShoppingCart shoppingCart;
     public MovieItem(String id, String movieId, String title, int quantity, BigDecimal price, String imageUrl) {
         this.id = id;
         this.movieId = movieId;
@@ -36,7 +34,7 @@ public class MovieItem extends BaseEntity{
     }
     @PreUpdate
     public void preUpdate() {
-        this.validate();
+        //this.validate();
     }
     public void validate() {
         if (Objects.isNull(movieId) || movieId.isBlank()) {
@@ -59,10 +57,6 @@ public class MovieItem extends BaseEntity{
 
     public void plusQuantity(int i) {
         this.quantity += i;
-    }
-
-    public void referenceShoppingCart(ShoppingCart shoppingCart) {
-        this.shoppingCart = shoppingCart;
     }
 
     public void minusQuantity(int i) {
