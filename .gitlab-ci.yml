@@ -2,17 +2,14 @@ image: maven:3.9.9-eclipse-temurin-21
 
 variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
-  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  GIT_DEPTH: "0"                              # Tells git to fetch all the branches of the project, required by the analysis task
   MAVEN_CLI_OPTS: "--batch-mode"
-  MAVEN_VERSION: maven:3.9.9-eclipse-temurin-21
-
-
+  MAVEN_VERSION: "3.9.9-eclipse-temurin-21"
 
 stages:
   - build
   - test
-  - sonarqube-check
-  - sonarqube-vulnerability-report
+  - analyze
 
 build:
   stage: build
@@ -28,24 +25,24 @@ build:
 
 test:
   stage: test
-  image: maven:$MAVEN_VERSION
+  image: maven:${MAVEN_VERSION}
   script:
     - echo "Ejecutando pruebas unitarias y generando cobertura..."
-    - mvn $MAVEN_CLI_OPTS test
-    - mvn $MAVEN_CLI_OPTS jacoco:report  # Generar el reporte de cobertura con JaCoCo
+    - mvn ${MAVEN_CLI_OPTS} test
+    - mvn ${MAVEN_CLI_OPTS} jacoco:report  # Generar el reporte de cobertura con JaCoCo
   artifacts:
     paths:
       - target/site/jacoco/jacoco.xml     # Guardar el reporte de cobertura
     expire_in: 1 week
   dependencies:
     - build
-# 3. Code Quality Analysis with Codacy
+
 codacy:
   stage: analyze
   image: alpine:latest
   script:
     - echo "Instalando Codacy Coverage Reporter..."
-    - apk add --no-cache curl bash  # Instalar tanto curl como bash
+    - apk add --no-cache curl bash       # Instalar tanto curl como bash
     - bash <(curl -Ls https://coverage.codacy.com/get.sh) report -r target/site/jacoco/jacoco.xml  # Usar bash para ejecutar el script
   only:
     - main
