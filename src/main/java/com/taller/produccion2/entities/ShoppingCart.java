@@ -15,7 +15,7 @@ import java.util.Objects;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ShoppingCart extends BaseEntity{
-    @OneToMany(mappedBy = "shoppingCart",cascade = CascadeType.ALL, orphanRemoval = true)
+    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private List<MovieItem> movieItems;
     private String userId;
     private Status status;
@@ -32,15 +32,12 @@ public class ShoppingCart extends BaseEntity{
         this.validate();
         this.status = Status.PENDING;
         this.movieItems.forEach(MovieItem::validate);
-        this.movieItems.forEach(r->r.referenceShoppingCart(this));
         this.movieItems.forEach(MovieItem::calculateTotalPrice);
         this.price = this.movieItems.stream().map(MovieItem::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
     @PreUpdate
     public void preUpdate() {
         this.validate();
-        this.movieItems.forEach(MovieItem::validate);
-        this.movieItems.forEach(r->r.referenceShoppingCart(this));
     }
 
     private void validate() {
@@ -50,7 +47,6 @@ public class ShoppingCart extends BaseEntity{
         if(Objects.isNull(movieItems) || movieItems.isEmpty()) {
             throw new IllegalArgumentException("El carrito de compras debe tener al menos un producto");
         }
-        this.movieItems.forEach(MovieItem::validate);
     }
 
     public void updateWith(ShoppingCart convert) {
@@ -73,7 +69,6 @@ public class ShoppingCart extends BaseEntity{
 
         this.movieItems.forEach(MovieItem::validate);
         this.price = this.movieItems.stream().map(MovieItem::calculateTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.movieItems.forEach(r->r.referenceShoppingCart(this));
 
     }
 
@@ -106,5 +101,9 @@ public class ShoppingCart extends BaseEntity{
             .ifPresent(item -> item.plusQuantity(1));
         this.price = this.movieItems.stream().map(MovieItem::calculateTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
 
+    }
+
+    public void complete() {
+        this.status = Status.COMPLETED;
     }
 }

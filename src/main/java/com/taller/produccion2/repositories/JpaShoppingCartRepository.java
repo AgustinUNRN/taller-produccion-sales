@@ -8,7 +8,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface JpaShoppingCartRepository extends JpaRepository<ShoppingCart, String> {
-    List<ShoppingCart> findAllByUserId(String userId);
+    List<ShoppingCart> findAllByUserIdAndStatus(String userId, Status status);
 
     Optional<ShoppingCart> findByUserIdAndStatus(String userId, Status status);
+
+    Optional<ShoppingCart> getReferenceByUserIdAndStatus(String s, Status status);
 }
