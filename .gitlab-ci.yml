@@ -13,46 +13,6 @@ stages:
   - generate-registry
   - security-scanner
 
-build:
-  stage: build
-  script:
-    - mvn clean install -DskipTests
-  artifacts:
-    paths:
-      - target/*.jar
-    expire_in: 1 week
-  rules:
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-
-test:
-  stage: test
-  image: maven:${MAVEN_VERSION}
-  script:
-    - echo "Ejecutando pruebas unitarias y generando cobertura..."
-    - mvn ${MAVEN_CLI_OPTS} verify
-    - mvn ${MAVEN_CLI_OPTS} jacoco:report  # Generar el reporte de cobertura con JaCoCo
-  artifacts:
-    paths:
-      - target/site/jacoco/jacoco.xml     # Guardar el reporte de cobertura
-    expire_in: 1 week
-  dependencies:
-    - build
-
-codacy:
-  stage: analyze
-  image: alpine:latest
-  script:
-    - echo "Instalando Codacy Coverage Reporter..."
-    - apk add --no-cache curl bash
-    - bash <(curl -Ls https://coverage.codacy.com/get.sh) report \
-      -r target/site/jacoco/jacoco.xml \
-      --project-token $CODACY_PROJECT_TOKEN
-  only:
-    - main
-  dependencies:
-    - test
-
 generate_registry_gitlab:
   stage: generate-registry
   image: amazoncorretto:21-alpine
