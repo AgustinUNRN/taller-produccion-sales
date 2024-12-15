@@ -7,9 +7,9 @@ variables:
   MAVEN_VERSION: "3.9.9-eclipse-temurin-17"
   CODACY_PROJECT_TOKEN: "a6cc77ee07db46e5a686d9ed5e676ce6"
 stages:
-  #- build
-  #- test
- # - analyze
+  - build
+  - test
+  - analyze
   - generate-registry
   - security-scanner
 
