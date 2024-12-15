@@ -136,13 +136,6 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
-                        <configuration>
-                            <excludes>
-                                <exclude>com/taller/produccion2/config/**</exclude>
-                                <exclude>com/taller/produccion2/utils/**</exclude>
-                            </excludes>
-                        </configuration>
-
                     </execution>
                     <execution>
                         <id>check</id>
@@ -162,7 +155,7 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.20</minimum> <!-- 80% mínimo -->
+                                            <minimum>0.99</minimum> <!-- 80% mínimo -->
                                         </limit>
                                     </limits>
                                 </rule>

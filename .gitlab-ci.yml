@@ -10,6 +10,8 @@ stages:
   - build
   - test
   - analyze
+  - generate-registry
+  - security-scanner
 
 build:
   stage: build
@@ -51,3 +53,51 @@ codacy:
   dependencies:
     - test
 
+generate_registry_gitlab:
+  stage: generate-registry
+  dependencies:
+    - build_project
+  image: docker:stable
+  services:
+    - docker:dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - ls build/
+    - docker build -t nginx-react -f Dockerfile .
+    - docker tag nginx-react:latest $IMAGE:${CI_COMMIT_SHORT_SHA}
+    - docker push $IMAGE:${CI_COMMIT_SHORT_SHA}
+  only:
+    - main
+# https://medium.com/@maheshwar.ramkrushna/scanning-docker-images-for-vulnerabilities-using-trivy-for-effective-security-analysis-fa3e2844db22
+Syft:
+  stage: security-scanner
+  image:
+    name: nixos/nix:latest
+    entrypoint: [""]
+  variables:
+    DOCKER_IMAGE: $IMAGE:${CI_COMMIT_SHORT_SHA}
+    SYFT_REGISTRY_AUTH_USERNAME: ${CI_REGISTRY_USER}
+    SYFT_REGISTRY_AUTH_PASSWORD: ${CI_REGISTRY_PASSWORD}
+  script:
+    - nix-shell -p syft --run "syft ${DOCKER_IMAGE} --output cyclonedx-json=sbom.json"
+  artifacts:
+    paths:
+      - sbom.json
+    when: on_success
+    expire_in: "30 days"
+  only:
+    - main
+
+Grype:
+  stage: security-scanner
+  image:
+    name: nixos/nix:latest
+    entrypoint: [""]
+  needs:
+    - job: Syft
+      artifacts: true
+  script:
+    - nix-shell -p grype --run 'grype --fail-on Critical sbom:sbom.json'
+  only:
+    - main
