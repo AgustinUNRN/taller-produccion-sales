@@ -37,6 +37,7 @@ public class ShoppingCart extends BaseEntity{
     @PreUpdate
     public void preUpdate() {
         this.validate();
+        this.price = this.movieItems.stream().map(MovieItem::calculateTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private void validate() {

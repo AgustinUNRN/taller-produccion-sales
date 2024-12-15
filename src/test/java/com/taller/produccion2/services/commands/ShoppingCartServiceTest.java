@@ -60,6 +60,24 @@ public class ShoppingCartServiceTest {
     }
 
     @Test
+    public void testUpdateShoppingCart() {
+        var shoppingCartDTO = ShoppingCartDTO.builder().id("1").build();
+        var shoppingCart = ShoppingCart.builder()
+                .movieItems(List.of(
+                        MovieItem.builder().price(BigDecimal.valueOf(5)).quantity(13).build(),
+                        MovieItem.builder().price(BigDecimal.valueOf(50)).quantity(2).build()
+                ))
+                .userId("1")
+                .status(Status.PENDING)
+                .build();
+        when(mapper.convert(shoppingCartDTO)).thenReturn(shoppingCart);
+        when(repository.findById("1")).thenReturn(Optional.of(shoppingCart));
+        when(repository.save(shoppingCart)).thenReturn(shoppingCart);
+        commandService.update(shoppingCartDTO);
+        verify(repository).findById("1");
+    }
+
+    @Test
     public void testDecrementProductItemById() {
         var shoppingCartDTO = ShoppingCartDTO.builder().build();
         var shoppingCart = ShoppingCart.builder()
@@ -130,6 +148,7 @@ public class ShoppingCartServiceTest {
         commandService.addToCart("1", movieItemDTO);
         verify(repository).save(any());
     }
+
     @Test
     public void testIncreaseProductItemById() {
         var shoppingCartDTO = ShoppingCartDTO.builder().build();
