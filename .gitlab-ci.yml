@@ -17,6 +17,9 @@ generate_registry_gitlab:
   stage: generate-registry
   image: amazoncorretto:21-alpine
   script:
+    # set permission
+    - chmod +x ./mvnw
+    - chmod +x ./
     - ./mvnw install
     - ./mvnw clean compile jib:build -Djib.to.image=$IMAGE:${CI_COMMIT_SHORT_SHA} -Djib.to.auth.username=$CI_REGISTRY_USER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD
   only:
