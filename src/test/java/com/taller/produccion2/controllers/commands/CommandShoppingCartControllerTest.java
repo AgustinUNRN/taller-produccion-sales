@@ -90,6 +90,22 @@ public class CommandShoppingCartControllerTest {
                 .perform(request)
                 .andExpect(status().isOk())
                 .andDo(MockMvcResultHandlers.print());
+    }@Test
+    @DisplayName("Debe eliminar un item de compra  exitosamente")
+    public void deleteMovieItem() throws Exception {
+        service.create(Mockito.any(ShoppingCartDTO.class));
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        mapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+        MockHttpServletRequestBuilder request = MockMvcRequestBuilders
+                .put(RESOURCE_API + "/{id}/items/delete","1")
+                .content(mapper.writeValueAsString(ShoppingCartDTO.builder().build()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON);
+        mockMvc
+                .perform(request)
+                .andExpect(status().isOk())
+                .andDo(MockMvcResultHandlers.print());
     }
 }
 

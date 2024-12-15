@@ -40,7 +40,7 @@ public class CommandShoppingCartController {
         return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/{id}/items/delete/")
+    @PutMapping("/{id}/items/delete")
     public ResponseEntity<Void> deleteMovieItem(@PathVariable String id, @RequestBody MovieItemDTO productItemId) {
         shoppingCartService.deleteMovieItem(id, productItemId);
         return ResponseEntity.ok().build();
