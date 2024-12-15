@@ -29,11 +29,6 @@ public class QueryShoppingCartServiceImpl implements QueryShoppingCartService {
     }
 
     @Override
-    public List<ShoppingCartDTO> findHistoryByUserId(String userId) {
-        return repository.findAllByUserIdAndStatus(userId, Status.PENDING).stream().map(mapper::convert).toList();
-    }
-
-    @Override
     public int findAmountOfItemsInShoppingCartByUserId(String userId) {
         return repository.findByUserIdAndStatus(userId, Status.PENDING).map(cart -> cart.getMovieItems().stream().mapToInt(MovieItem::getQuantity).sum()).orElseThrow();
     }

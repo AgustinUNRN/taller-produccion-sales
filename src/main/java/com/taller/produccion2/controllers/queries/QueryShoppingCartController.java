@@ -28,10 +28,7 @@ public class QueryShoppingCartController {
         return ResponseEntity.ok(queryShoppingCartService.findByUserId(id));
     }
 
-    @GetMapping("/history/{userId}")
-    public ResponseEntity<List<ShoppingCartDTO>> getHistoryByUserId(@PathVariable String userId) {
-        return ResponseEntity.ok(queryShoppingCartService.findHistoryByUserId(userId));
-    }
+
     @GetMapping("/items/count/{userId}")
     public ResponseEntity<Integer> getAmountOfItemsInShoppingCartByUserId(@PathVariable String userId) {
         return ResponseEntity.ok(queryShoppingCartService.findAmountOfItemsInShoppingCartByUserId(userId));

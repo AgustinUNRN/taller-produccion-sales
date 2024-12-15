@@ -1,7 +1,9 @@
 package com.taller.produccion2.dtos;
 
-import java.math.BigDecimal;
+import lombok.Builder;
 
+import java.math.BigDecimal;
+@Builder
 public record MovieItemDTO(
     String id,
     String title,

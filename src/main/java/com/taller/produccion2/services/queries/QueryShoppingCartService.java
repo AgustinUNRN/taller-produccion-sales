@@ -7,7 +7,6 @@ import java.util.List;
 public interface QueryShoppingCartService {
     ShoppingCartDTO findById(String id);
 
-    List<ShoppingCartDTO> findHistoryByUserId(String userId);
 
     int findAmountOfItemsInShoppingCartByUserId(String userId);
 

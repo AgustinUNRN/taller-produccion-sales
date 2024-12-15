@@ -1,8 +1,6 @@
 package com.taller.produccion2.controllers.queries;
 
 import com.taller.produccion2.dtos.SaleDTO;
-import com.taller.produccion2.dtos.ShoppingCartDTO;
-import com.taller.produccion2.entities.Sale;
 import com.taller.produccion2.services.queries.QuerySaleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

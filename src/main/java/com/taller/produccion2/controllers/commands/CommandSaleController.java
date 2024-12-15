@@ -1,9 +1,7 @@
 package com.taller.produccion2.controllers.commands;
 
-import com.taller.produccion2.dtos.MovieItemDTO;
 import com.taller.produccion2.dtos.ShoppingCartDTO;
 import com.taller.produccion2.services.commands.CommandSaleService;
-import com.taller.produccion2.services.commands.CommandShoppingCartService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

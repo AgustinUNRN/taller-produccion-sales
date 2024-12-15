@@ -38,10 +38,6 @@ public class CommandShoppingCartServiceImpl implements CommandShoppingCartServic
         entityInDB.updateWith(mapper.convert(dto));
     }
 
-    @Override
-    public void delete(String id) {
-        repository.deleteById(id);
-    }
 
     @Override
     public void addToCart(String userId, MovieItemDTO item) {

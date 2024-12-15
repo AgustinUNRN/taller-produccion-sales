@@ -16,7 +16,9 @@ public class CommandSaleServiceImpl implements CommandSaleService {
     private final Mapper mapper;
     private final ApplicationEventPublisher publisher;
 
-    public CommandSaleServiceImpl(JpaSaleRepository repository, Mapper mapper, ApplicationEventPublisher publisher) {
+    public CommandSaleServiceImpl(JpaSaleRepository repository,
+                                  Mapper mapper,
+                                  ApplicationEventPublisher publisher) {
         this.repository = repository;
         this.mapper = mapper;
         this.publisher = publisher;

@@ -1,10 +1,10 @@
-image: maven:3.9.9-eclipse-temurin-21
+image: maven:3.9.9-eclipse-temurin-17
 
 variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
   GIT_DEPTH: "0"                              # Tells git to fetch all the branches of the project, required by the analysis task
   MAVEN_CLI_OPTS: "--batch-mode"
-  MAVEN_VERSION: "3.9.9-eclipse-temurin-21"
+  MAVEN_VERSION: "3.9.9-eclipse-temurin-17"
   CODACY_PROJECT_TOKEN: "a6cc77ee07db46e5a686d9ed5e676ce6"
 stages:
   - build
@@ -28,7 +28,7 @@ test:
   image: maven:${MAVEN_VERSION}
   script:
     - echo "Ejecutando pruebas unitarias y generando cobertura..."
-    - mvn ${MAVEN_CLI_OPTS} test
+    - mvn ${MAVEN_CLI_OPTS} verify
     - mvn ${MAVEN_CLI_OPTS} jacoco:report  # Generar el reporte de cobertura con JaCoCo
   artifacts:
     paths:
