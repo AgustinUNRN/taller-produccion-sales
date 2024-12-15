@@ -17,6 +17,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -46,7 +47,7 @@ public class ShoppingCartServiceTest {
         var shoppingCartDTO = ShoppingCartDTO.builder().build();
         var shoppingCart = ShoppingCart.builder()
                 .movieItems(List.of(
-                        MovieItem.builder().price(BigDecimal.valueOf(5)).quantity(1).build(),
+                        MovieItem.builder().price(BigDecimal.valueOf(5)).quantity(13).build(),
                         MovieItem.builder().price(BigDecimal.valueOf(50)).quantity(2).build()
                 ))
                 .userId("1")
@@ -59,12 +60,30 @@ public class ShoppingCartServiceTest {
     }
 
     @Test
+    public void testDecrementProductItemById() {
+        var shoppingCartDTO = ShoppingCartDTO.builder().build();
+        var shoppingCart = ShoppingCart.builder()
+                .movieItems(List.of(
+                        MovieItem.builder().price(BigDecimal.valueOf(5)).quantity(44).id("1").build(),
+                        MovieItem.builder().price(BigDecimal.valueOf(50)).quantity(2).id("2").build()
+                ))
+                .userId("1")
+                .status(Status.PENDING)
+                .build();
+        when(mapper.convert(shoppingCartDTO)).thenReturn(shoppingCart);
+        when(repository.save(shoppingCart)).thenReturn(shoppingCart);
+        when(repository.findById("1")).thenReturn(Optional.of(shoppingCart));
+        commandService.decrementMovieItemById("1", MovieItemDTO.builder().id("1").build());
+        verify(repository).save(any());
+    }
+
+    @Test
     public void addToCartWithoutShoppingCart() {
         var shoppingCartDTO = ShoppingCartDTO.builder().build();
         var movieItem1 = MovieItem.builder()
                 .id("1")
                 .movieId("1")
-                .price(BigDecimal.valueOf(5)).quantity(1).build();
+                .price(BigDecimal.valueOf(5)).quantity(2).build();
         var movieItemDTO = MovieItemDTO.builder().
                 movieId("1")
                 .quantity(5).price(BigDecimal.valueOf(5)).id("1").build();
@@ -111,5 +130,21 @@ public class ShoppingCartServiceTest {
         commandService.addToCart("1", movieItemDTO);
         verify(repository).save(any());
     }
-
+    @Test
+    public void testIncreaseProductItemById() {
+        var shoppingCartDTO = ShoppingCartDTO.builder().build();
+        var shoppingCart = ShoppingCart.builder()
+                .movieItems(List.of(
+                        MovieItem.builder().price(BigDecimal.valueOf(5)).quantity(44).id("1").build(),
+                        MovieItem.builder().price(BigDecimal.valueOf(50)).quantity(2).id("2").build()
+                ))
+                .userId("1")
+                .status(Status.PENDING)
+                .build();
+        when(mapper.convert(shoppingCartDTO)).thenReturn(shoppingCart);
+        when(repository.save(shoppingCart)).thenReturn(shoppingCart);
+        when(repository.findById("1")).thenReturn(Optional.of(shoppingCart));
+        commandService.increaseMovieItemById("1", MovieItemDTO.builder().id("1").build());
+        verify(repository).save(any());
+    }
 }
