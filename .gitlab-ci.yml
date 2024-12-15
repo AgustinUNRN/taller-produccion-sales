@@ -56,7 +56,7 @@ codacy:
 generate_registry_gitlab:
   stage: generate-registry
   dependencies:
-    - build_project
+    - build
   image: docker:stable
   services:
     - docker:dind
