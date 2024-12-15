@@ -6,6 +6,8 @@ variables:
   MAVEN_CLI_OPTS: "--batch-mode"
   MAVEN_VERSION: "3.9.9-eclipse-temurin-17"
   CODACY_PROJECT_TOKEN: "a6cc77ee07db46e5a686d9ed5e676ce6"
+  IMAGE: ${CI_REGISTRY}/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}
+
 stages:
   - build
   - test
