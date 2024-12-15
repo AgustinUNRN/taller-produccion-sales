@@ -2,6 +2,7 @@ package com.taller.produccion2.controllers.commands;
 
 import com.taller.produccion2.dtos.ShoppingCartDTO;
 import com.taller.produccion2.services.commands.CommandSaleService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +18,7 @@ public class CommandSaleController {
     @PostMapping
     public ResponseEntity<Void> create(@RequestBody ShoppingCartDTO dto) {
         commandService.create(dto);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
 }
