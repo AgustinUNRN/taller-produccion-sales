@@ -15,13 +15,13 @@ stages:
 
 generate_registry_gitlab:
   stage: generate-registry
-  image: amazoncorretto:21-alpine
+  image: amazoncorretto:17-alpine
   script:
     # set permission
     - chmod +x ./mvnw
     - chmod +x ./
     - ./mvnw install
-    - ./mvnw clean compile jib:build -Djib.to.image=$IMAGE:${CI_COMMIT_SHORT_SHA} -Djib.to.auth.username=$CI_REGISTRY_USER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD
+    - ./mvnw   jib:build -Djib.to.image=$IMAGE:${CI_COMMIT_SHORT_SHA} -Djib.to.auth.username=$CI_REGISTRY_USER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD
   only:
     - main
 # https://medium.com/@maheshwar.ramkrushna/scanning-docker-images-for-vulnerabilities-using-trivy-for-effective-security-analysis-fa3e2844db22
