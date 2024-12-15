@@ -32,10 +32,6 @@ public class MovieItem extends BaseEntity{
         this.validate();
         this.price = this.calculateTotalPrice();
     }
-    @PreUpdate
-    public void preUpdate() {
-        //this.validate();
-    }
     public void validate() {
         if (Objects.isNull(movieId) || movieId.isBlank()) {
             throw new IllegalArgumentException("El id de la pelicula es requerido");
