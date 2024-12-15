@@ -45,6 +45,7 @@ codacy:
     - apk add --no-cache curl bash
     - bash <(curl -Ls https://coverage.codacy.com/get.sh) report \
       -r target/site/jacoco/jacoco.xml \
+      --exclude **/com/taller/produccion2/config/** \
       --project-token $CODACY_PROJECT_TOKEN
   only:
     - main

@@ -44,4 +44,7 @@ public class SaleServiceTest {
         commandService.create(shoppingCartDTO);
         verify(repository).save(any());
     }
+
+
+
 }
