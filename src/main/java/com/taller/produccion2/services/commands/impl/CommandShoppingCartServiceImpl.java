@@ -78,6 +78,7 @@ public class CommandShoppingCartServiceImpl implements CommandShoppingCartServic
         var shoppingCart = repository.findById(id).orElseThrow();
         var movieItem = MovieItem.builder().id(productItemId.id()).build();
         shoppingCart.removeMovieItem(movieItem);
+        shoppingCart.calculatePrice();
         repository.save(shoppingCart);
     }
 

@@ -44,9 +44,7 @@ public class ShoppingCart extends BaseEntity{
         if (Objects.isNull(userId) || this.userId.isBlank()) {
             throw new IllegalArgumentException("El usuario es requerido");
         }
-        if(Objects.isNull(movieItems) || movieItems.isEmpty()) {
-            throw new IllegalArgumentException("El carrito de compras debe tener al menos un producto");
-        }
+
     }
 
     public void updateWith(ShoppingCart convert) {
@@ -105,5 +103,9 @@ public class ShoppingCart extends BaseEntity{
 
     public void complete() {
         this.status = Status.COMPLETED;
+    }
+
+    public void calculatePrice() {
+        this.price = this.movieItems.stream().map(MovieItem::calculateTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
